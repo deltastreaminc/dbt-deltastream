@@ -1,10 +1,17 @@
 name: CI
 run-name: Linting, unit testing and building Python package
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 jobs:
   build:
+    # Do not run for pull requests opened from forks. Note: a fork can edit
+    # this file in its own pull request, so the real control is the repository
+    # setting "Require approval for all external contributors".
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     strategy:
       matrix:

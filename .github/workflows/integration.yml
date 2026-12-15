@@ -13,7 +13,25 @@ on:
 
 jobs:
   integration-tests:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request' || github.event.workflow_run.conclusion == 'success' }}
+    # This job uses repository secrets, so it must only ever run code that
+    # lives in this repository:
+    #   - manual runs and pushes to main: always
+    #   - pull requests: only from branches in this repository, not forks,
+    #     and not Dependabot (GitHub does not give it these secrets)
+    #   - after CI: only when CI passed AND the tested commit came from this
+    #     repository, never from a fork
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        github.event_name == 'push' ||
+        (github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]') ||
+        (github.event_name == 'workflow_run' &&
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          github.event.workflow_run.actor.login != 'dependabot[bot]')
+      }}
     runs-on: ubuntu-latest
 
     permissions:
