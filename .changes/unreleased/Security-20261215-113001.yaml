@@ -1,0 +1,6 @@
+kind: Security
+body: Commit uv.lock and add Dependabot configuration so vulnerable dependencies are detected and updated
+time: 2026-12-15T11:30:01.000000-08:00
+custom:
+    Author: s-ifti
+    Issue: ""

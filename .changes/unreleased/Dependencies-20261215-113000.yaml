@@ -1,0 +1,6 @@
+kind: Dependencies
+body: Raise minimum dbt-common to 1.34.2 (first version without a known vulnerability) minimum dev pytest to 9.0.3, and cap dev ruff below 0.16
+time: 2026-12-15T11:30:00.000000-08:00
+custom:
+    Author: s-ifti
+    Issue: ""
