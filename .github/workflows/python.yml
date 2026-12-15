@@ -8,25 +8,28 @@ on:
 
 jobs:
   build:
-    # Do not run for pull requests opened from forks. Note: a fork can edit
-    # this file in its own pull request, so the real control is the repository
-    # setting "Require approval for all external contributors".
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # This job uses no secrets, so it is safe to run on pull requests from
+    # forks (GitHub still asks a maintainer to approve those runs).
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
+    env:
+      # Make uv use exactly the Python version this job is named after.
+      # Without it, uv silently picks another version when this one does not
+      # satisfy requires-python in pyproject.toml.
+      UV_PYTHON: ${{ matrix.python-version }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4.2.0
         with:
-          version: "latest"
+          version: "0.13.9"
       - name: Install dependencies
         run: |
           uv sync --all-groups
