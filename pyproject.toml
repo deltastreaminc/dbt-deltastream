@@ -47,7 +47,7 @@ dev = [
 ]
 lint = [
     # Capped: ruff 0.16+ enables extra default rules this codebase does not pass yet
-    "ruff<0.16"
+    "ruff<0.18"
 ]
 
 [build-system]
