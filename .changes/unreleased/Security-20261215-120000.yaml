@@ -1,0 +1,6 @@
+kind: Security
+body: Run CI only on main and pull requests, and never run integration tests with repository secrets for code from forks
+time: 2026-12-15T12:00:00.000000-08:00
+custom:
+    Author: s-ifti
+    Issue: ""

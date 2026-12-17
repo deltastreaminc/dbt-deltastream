@@ -1,10 +1,10 @@
 name: IT
 run-name: Integration Tests
 
+# This workflow uses repository secrets. It deliberately does NOT start
+# automatically when the CI workflow finishes ("workflow_run"): that kind of
+# run receives secrets even when the tested code came from a fork.
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -13,7 +13,19 @@ on:
 
 jobs:
   integration-tests:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request' || github.event.workflow_run.conclusion == 'success' }}
+    # This job uses repository secrets, so it must only ever run code that
+    # lives in this repository:
+    #   - manual runs and pushes to main: always
+    #   - pull requests: only from branches in this repository, not forks,
+    #     and not Dependabot (GitHub does not give it these secrets)
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        github.event_name == 'push' ||
+        (github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]')
+      }}
     runs-on: ubuntu-latest
 
     permissions:
@@ -28,26 +40,21 @@ jobs:
       DELTASTREAM_STORE: ${{ secrets.DELTASTREAM_STORE }}
       DELTASTREAM_CREATE_STORE: true
       DELTASTREAM_IT_PREFIX: "dbte2e_"
-      DELTASTREAM_CREATE_STORE_SQL: "CREATE STORE {store_name} WITH ('type' = KAFKA, 'uris' = 'b-1-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198,b-3-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198,b-2-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198', 'kafka.sasl.hash_function' = AWS_MSK_IAM, 'kafka.msk.aws_region' = 'us-east-1', 'kafka.msk.iam_role_arn' = 'arn:aws:iam::033434007612:role/e2e-dbt-DeltaStreamRole');"
+      DELTASTREAM_CREATE_STORE_SQL: "CREATE STORE {store_name} WITH ('type' = KAFKA,'uris' = '${{secrets.TEST_STORE_URI}}', 'kafka.sasl.hash_function' = SHA512, 'kafka.sasl.username' = '${{secrets.TEST_STORE_SASL_USER}}', 'kafka.sasl.password' = '${{secrets.TEST_STORE_SASL_PWD}}');"
 
     steps:
-      - name: Checkout (workflow_run)
-        if: ${{ github.event_name == 'workflow_run' }}
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-
-      - name: Checkout (direct trigger)
-        if: ${{ github.event_name != 'workflow_run' }}
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4.2.0
+        with:
+          version: "0.13.9"
 
       - name: Install dependencies
         run: make install
@@ -89,7 +96,7 @@ jobs:
 
       - name: Upload integration logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: integration-logs-${{ github.run_id }}
           path: artifacts

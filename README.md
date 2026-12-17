@@ -865,6 +865,32 @@ Check out the `/examples` directory for complete working examples:
 - `snowflake_with_deltastream/` - Integration with Snowflake
 - `databricks_with_deltastream/` - Integration with Databricks
 
+## 🔒 Security & Dependency Management
+
+### What you get when you install
+
+`dbt-deltastream` is a library, so it declares **version ranges** (for example `dbt-core>=1.10`) and lets your own project decide the exact versions. To stay protected:
+
+- Pin or lock the versions in **your** dbt project (`uv lock`, `pip-compile`, or a `requirements.txt` with exact versions).
+- Upgrade `dbt-deltastream` regularly. When a dependency we rely on has a known vulnerability, we raise its minimum version in a new release and record it under **Dependencies** or **Security** in the [changelog](CHANGELOG.md).
+
+### How this repository is checked
+
+- **`uv.lock` is committed.** It records the exact version of every package (direct and indirect) used for development and CI. It is **not** part of the published package and does not affect what `pip install dbt-deltastream` resolves.
+- **Dependabot alerts** read `uv.lock` and flag any locked package with a known vulnerability.
+- **Dependabot updates** ([`.github/dependabot.yml`](.github/dependabot.yml)) open a weekly, grouped pull request for Python packages and another for GitHub Actions. New releases are held back for 7 days before being proposed.
+
+### Changing dependencies (maintainers and contributors)
+
+| Task | Command |
+| --- | --- |
+| Install exactly what is locked | `uv sync --all-groups` |
+| Add or change a dependency | edit `pyproject.toml` (or `uv add <package>`), then `uv lock` |
+| Refresh all locked versions | `uv lock --upgrade` |
+| Refresh one package | `uv lock --upgrade-package <package>` |
+
+Commit `pyproject.toml` and `uv.lock` together, and add a changelog entry with `changie new` (kind **Dependencies** or **Security**).
+
 ## 🤝 Contributing
 
 Contributions are welcome and encouraged! Whether you're fixing bugs, adding features, improving documentation, or creating examples, your help makes this adapter better for everyone.

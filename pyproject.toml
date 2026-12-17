@@ -23,7 +23,7 @@ classifiers = [
 dependencies = [
     "deltastream-connector>=0.3.1",
     "dbt-core>=1.10",
-    "dbt-common>=1.10,<2.0",
+    "dbt-common>=1.34.2,<2.0",
     "dbt-adapters>=1.16",
     "agate",
 ]
@@ -35,7 +35,7 @@ Issues = "https://github.com/deltastreaminc/dbt-deltastream/issues"
 [dependency-groups]
 dev = [
   "dbt-tests-adapter @ git+https://github.com/dbt-labs/dbt-adapters.git#subdirectory=dbt-tests-adapter",
-  "pytest>=8.3.4",
+  "pytest>=9.0.3",
   "pytest-cov>=6.0.0",
   "pytest-xdist>=3.6.1",
   "tox>=3.9.0",
@@ -46,7 +46,8 @@ dev = [
   "hatch>=1.14.0",
 ]
 lint = [
-    "ruff"
+    # Capped: ruff 0.16+ enables extra default rules this codebase does not pass yet
+    "ruff<0.16"
 ]
 
 [build-system]
