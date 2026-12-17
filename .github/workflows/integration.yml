@@ -40,7 +40,7 @@ jobs:
       DELTASTREAM_STORE: ${{ secrets.DELTASTREAM_STORE }}
       DELTASTREAM_CREATE_STORE: true
       DELTASTREAM_IT_PREFIX: "dbte2e_"
-      DELTASTREAM_CREATE_STORE_SQL: "CREATE STORE {store_name} WITH ('type' = KAFKA, 'uris' = 'b-1-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198,b-3-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198,b-2-public.pubmskbugbashdemo2.0er9my.c4.kafka.us-east-1.amazonaws.com:9198', 'kafka.sasl.hash_function' = AWS_MSK_IAM, 'kafka.msk.aws_region' = 'us-east-1', 'kafka.msk.iam_role_arn' = 'arn:aws:iam::033434007612:role/e2e-dbt-DeltaStreamRole');"
+      DELTASTREAM_CREATE_STORE_SQL: "CREATE STORE {store_name} ('type' = KAFKA,'uris' = '${{secrets.TEST_STORE_URI}}', 'kafka.sasl.hash_function' = SHA512, 'kafka.sasl.username' = '${{secrets.TEST_STORE_SASL_USER}}', 'kafka.sasl.password' = '${{secrets.TEST_STORE_SASL_PWD}}');"
 
     steps:
       - name: Checkout
